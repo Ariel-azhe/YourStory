@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  europe-1940.svg
+
+  Simplified political map of Europe at the close of the first year of the
+  European war (1 September 1939 - September 1940).
+
+  Every country or occupied territory is its own <path>/<polygon>, grouped
+  under one of five status classes defined in the <style> block below. The
+  shapes are stylised (low-poly) rather than survey-accurate, in the spirit
+  of the Hearts of Iron IV map referenced in the proposal slides: legible
+  blocks of territory with a painted border, not a GIS-precision coastline.
+
+  Status classes:
+    .axis-core      - Sovereign Axis power, home territory (Germany, Italy)
+    .axis-occupied  - Occupied, annexed, or puppet territory under Axis control
+    .soviet         - Soviet Union and territory it annexed in this period
+    .allied         - Allied power still fighting (United Kingdom)
+    .neutral        - Neutral or non-belligerent independent state
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 950" width="1200" height="950" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <!-- Diagonal hatch used for occupied / puppet territory, distinct from the
+         solid fill used for sovereign Axis territory -->
+    <pattern id="occupiedHatch" width="10" height="10" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#8a2222" />
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#b5533f" stroke-width="4" />
+    </pattern>
+
+    <!-- Faint graticule for the sea, matching the province-grid texture of the reference screenshots -->
+    <pattern id="seaGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#152230" />
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1c3040" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <style>
+    .land { stroke: #1a1613; stroke-width: 1.6; stroke-linejoin: round; }
+    .axis-core     { fill: #8f2020; }
+    .axis-occupied { fill: url(#occupiedHatch); }
+    .soviet        { fill: #5c2350; }
+    .allied        { fill: #1c3f66; }
+    .neutral       { fill: #746f57; }
+
+    .label {
+      fill: #f2ead9;
+      text-anchor: middle;
+      letter-spacing: 1.5px;
+      paint-order: stroke;
+      stroke: #14110d;
+      stroke-width: 3px;
+      font-weight: bold;
+    }
+    .label-lg { font-size: 22px; }
+    .label-md { font-size: 14px; }
+    .label-sm { font-size: 10px; }
+    .label-xs { font-size: 7px; stroke-width: 2px; letter-spacing: 0.5px; }
+  </style>
+
+  <!-- SEA -->
+  <rect x="0" y="0" width="1200" height="950" fill="url(#seaGrid)" />
+
+  <!-- ================= NEUTRAL STATES ================= -->
+  <polygon id="ireland" class="land neutral" points="50,250 110,230 145,260 150,310 130,360 90,385 55,360 35,300" />
+  <polygon id="portugal" class="land neutral" points="115,615 165,600 180,640 175,700 165,760 140,785 115,745 105,680" />
+  <polygon id="spain" class="land neutral" points="165,600 260,545 340,545 385,565 395,610 375,670 340,720 280,760 220,765 180,730 160,670" />
+  <polygon id="france-vichy" class="land neutral" points="270,460 300,490 350,500 400,495 440,480 460,500 445,540 410,575 370,605 330,610 295,590 270,555 260,500" />
+  <polygon id="sweden" class="land neutral" points="560,15 610,10 655,30 675,80 665,130 685,175 655,230 625,265 595,225 605,160 575,110 565,60" />
+  <polygon id="finland" class="land neutral" points="680,20 730,10 780,25 815,70 805,130 820,180 795,220 760,240 725,210 700,160 685,100 675,55" />
+  <polygon id="switzerland" class="land neutral" points="500,465 535,458 560,478 545,505 515,512 495,490" />
+  <polygon id="hungary" class="land neutral" points="655,500 705,490 745,505 755,540 725,565 685,570 655,545 645,520" />
+  <polygon id="romania" class="land neutral" points="745,510 800,495 850,520 865,560 850,600 810,625 770,615 745,580 730,545" />
+  <polygon id="yugoslavia" class="land neutral" points="615,560 665,545 710,555 745,585 730,620 690,650 650,655 615,630 600,595" />
+  <polygon id="bulgaria" class="land neutral" points="765,600 815,590 855,610 850,645 815,670 775,660 755,630" />
+  <polygon id="greece" class="land neutral" points="615,690 660,680 710,690 750,700 745,740 715,780 680,820 645,790 620,750 605,720" />
+  <polygon id="turkey" class="land neutral" points="775,655 850,635 920,650 990,660 1010,700 985,750 930,770 870,760 820,730 785,695" />
+
+  <!-- ================= ALLIED ================= -->
+  <polygon id="united-kingdom" class="land allied" points="185,165 245,160 270,195 260,230 285,270 275,320 250,370 210,410 175,395 155,340 165,280 155,225" />
+
+  <!-- ================= SOVIET UNION + ANNEXED TERRITORY ================= -->
+  <polygon id="ussr" class="land soviet" points="845,250 1000,180 1200,200 1200,650 1000,680 900,640 860,560 850,470 870,400 845,330" />
+  <polygon id="baltic-states" class="land soviet" points="760,255 800,240 835,255 845,290 825,310 790,315 765,295 755,275" />
+  <polygon id="karelia" class="land soviet" points="795,190 825,180 840,210 825,245 800,250 785,225" />
+  <polygon id="poland-soviet-zone" class="land soviet" points="790,300 825,290 845,320 840,365 810,395 780,385 765,375 785,340" />
+
+  <!-- ================= AXIS CORE (sovereign) ================= -->
+  <polygon id="germany" class="land axis-core" points="470,255 510,215 560,205 610,210 650,235 675,270 670,310 690,340 675,380 650,410 660,445 630,480 590,505 545,495 505,470 475,450 460,410 465,365 450,320 460,285" />
+  <polygon id="italy" class="land axis-core" points="530,475 570,465 600,480 615,510 605,545 620,580 610,620 590,660 575,700 560,740 540,770 525,745 520,700 535,660 520,620 530,580 515,540 520,505" />
+  <polygon id="poland-annexed" class="land axis-core" points="650,285 700,270 725,290 720,330 705,365 675,375 655,340 645,310" />
+
+  <!-- ================= AXIS-OCCUPIED / PUPPET TERRITORY ================= -->
+  <polygon id="norway" class="land axis-occupied" points="440,140 460,80 490,30 530,10 555,20 545,60 565,90 545,130 560,170 530,215 495,245 460,220 445,180" />
+  <polygon id="denmark" class="land axis-occupied" points="500,180 545,170 575,185 585,215 565,245 525,250 500,225 490,200" />
+  <polygon id="netherlands" class="land axis-occupied" points="440,285 480,278 505,300 500,330 470,340 445,325 435,305" />
+  <polygon id="belgium" class="land axis-occupied" points="425,340 470,330 495,355 490,392 460,402 430,385 415,365" />
+  <polygon id="france-occupied" class="land axis-occupied" points="270,395 340,365 420,370 470,390 485,430 470,460 440,480 400,495 350,500 300,490 270,460 260,425" />
+  <polygon id="luxembourg" class="land axis-occupied" points="446,382 486,378 492,414 456,420 440,400" />
+  <polygon id="bohemia-moravia" class="land axis-occupied" points="600,415 645,405 675,425 665,455 630,465 600,450 590,430" />
+  <polygon id="slovakia" class="land axis-occupied" points="665,435 715,425 745,450 730,480 695,490 665,470" />
+  <polygon id="poland-general-government" class="land axis-occupied" points="720,290 765,275 790,300 785,340 765,375 730,385 705,365 720,330" />
+  <polygon id="albania" class="land axis-occupied" points="605,645 630,635 645,660 635,690 610,695 595,670" />
+
+  <!-- ================= LABELS ================= -->
+  <text class="label label-lg" x="565" y="345">GERMAN REICH</text>
+  <text class="label label-md" x="565" y="620">ITALY</text>
+  <text class="label label-md" x="215" y="290">UNITED<tspan x="215" dy="14">KINGDOM</tspan></text>
+  <text class="label label-md" x="330" y="440">FRANCE</text>
+  <text class="label label-sm" x="350" y="555">VICHY</text>
+  <text class="label label-lg" x="1030" y="420">U.S.S.R.</text>
+  <text class="label label-sm" x="245" y="680">SPAIN</text>
+  <text class="label label-sm" x="140" y="700">PORTUGAL</text>
+  <text class="label label-sm" x="620" y="145">SWEDEN</text>
+  <text class="label label-sm" x="745" y="130">FINLAND</text>
+  <text class="label label-sm" x="490" y="145">NORWAY</text>
+  <text class="label label-sm" x="700" y="530">HUNGARY</text>
+  <text class="label label-sm" x="800" y="560">ROMANIA</text>
+  <text class="label label-sm" x="665" y="605">YUGOSLAVIA</text>
+  <text class="label label-sm" x="810" y="630">BULGARIA</text>
+  <text class="label label-sm" x="675" y="750">GREECE</text>
+  <text class="label label-sm" x="890" y="710">TURKEY</text>
+  <text class="label label-sm" x="800" y="280">BALTIC STATES</text>
+  <text class="label label-sm" x="90" y="315">IRELAND</text>
+  <text class="label label-xs" x="540" y="210">DENMARK</text>
+  <text class="label label-xs" x="470" y="311">NETH.</text>
+  <text class="label label-xs" x="452" y="367">BELG.</text>
+  <text class="label label-xs" x="525" y="488">SWISS</text>
+  <text class="label label-sm" x="752" y="332">POLAND</text>
+  <text class="label label-xs" x="685" y="302">ANNEXED</text>
+  <text class="label label-xs" x="700" y="462">SLOVAKIA</text>
+  <text class="label label-xs" x="618" y="667">ALBANIA</text>
+</svg>

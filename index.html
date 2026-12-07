@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+  index.html
+
+  Landing page, sized to fit one screen: a one-line brief on the
+  simulation and the student's task, their name, and a carousel of the
+  playable nations with the selected one enlarged in the middle
+  (Austria-Hungary by default). js/landing.js builds the carousel from
+  js/countries.js, saves the choice through the API in server.js, and
+  sends the student to map.html.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yourstory — Europe, 1914</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Courgette&family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="top">
+    <p class="eyebrow">Yourstory &middot; A historical simulation</p>
+    <h1>Europe, June 1914</h1>
+    <p class="lede">
+      Archduke Franz Ferdinand has just been shot in Sarajevo, and Europe&rsquo;s great powers stand on the edge of war.
+      Lead one nation through the crisis: make its decisions and compare your path with what really happened.
+    </p>
+  </header>
+
+  <main>
+    <form id="select-form" novalidate>
+      <label class="name-field">
+        <span>Your name</span>
+        <input id="student-name" name="name" type="text" maxlength="60" autocomplete="name" required placeholder="First and last name" />
+      </label>
+
+      <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Choose a nation">
+        <button type="button" class="carousel-arrow prev" aria-label="Previous nation">&lsaquo;</button>
+        <div id="nation-list" class="carousel-stage" tabindex="0"></div>
+        <button type="button" class="carousel-arrow next" aria-label="Next nation">&rsaquo;</button>
+      </div>
+      <div class="carousel-dots" aria-hidden="true"></div>
+
+      <p id="form-status" role="status"></p>
+      <button id="submit" class="button" type="submit">Play as Austria-Hungary</button>
+      <p class="note">Playing a nation means understanding its leaders&rsquo; choices, not endorsing them.</p>
+    </form>
+  </main>
+
+  <script src="js/countries.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>
