@@ -1,0 +1,17 @@
+{
+  "name": "yourstory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A history simulation of Europe in 1914",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:push": "node lib/push-sqlite.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}
