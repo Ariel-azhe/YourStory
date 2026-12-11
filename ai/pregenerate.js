@@ -19,11 +19,12 @@
   safe to run again (for example after a failure). Pre-generated
   continuations have no player justification to go on. The server can keep
   running meanwhile, but will not know what this script is working on, so
-  avoid playing the same nation.
+  avoid playing the same nation. With DATABASE_URL (Postgres), a running
+  server only sees what this script saved after it restarts.
 */
 
 const path = require('path'); // paths
-const { DatabaseSync } = require('node:sqlite'); // SQLite (same DB as server.js)
+const { openDatabase } = require('../lib/store.js'); // same database as server.js (SQLite file or Postgres)
 
 const root = path.join(__dirname, '..'); // project root
 try { // load .env
@@ -48,10 +49,11 @@ const deeper = args.includes('--continue'); // --continue → also the layer aft
 const wanted = args.filter((a) => !a.startsWith('--')); // nation ids given
 const countries = wanted.length ? COUNTRIES.filter((c) => wanted.includes(c.id)) : COUNTRIES; // selected nations (all if none)
 
-const db = new DatabaseSync(path.join(root, 'data', 'yourstory.db')); // open DB
+const db = openDatabase(path.join(root, 'data', 'yourstory.db')); // open DB (lib/store.js)
 ensureCacheTable(db); // ensure tree_cache (cache.js)
 ensureOutcomeCacheTable(db); // ensure outcome_cache
 ensureHistoryCacheTable(db); // ensure history_cache
+db.restore(); // with Postgres: load the saved caches (lib/store.js)
 
 // The date of every off-history ending of the saved trees, then one call
 // for the summaries still missing
@@ -125,4 +127,6 @@ async function fillHistory(country) { // Pre-write "what really happened" for ev
       console.log(`  failed: ${err.message}`); // log
     } // end try
   } // end nations
+  await db.flush(); // with Postgres: wait until every result is saved there
+  process.exit(0); // the Postgres connection would otherwise keep the script running
 })(); // end main

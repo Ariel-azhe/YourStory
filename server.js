@@ -46,7 +46,7 @@
 const http = require('http'); // HTTP server
 const fs = require('fs'); // files
 const path = require('path'); // paths
-const { DatabaseSync } = require('node:sqlite'); // built-in SQLite
+const { openDatabase } = require('./lib/store.js'); // SQLite file, or Postgres via DATABASE_URL (lib/store.js)
 
 const root = __dirname; // project folder
 try { // try .env
@@ -77,7 +77,7 @@ const types = { // content types for static files (serveStatic)
 }; // end types
 
 fs.mkdirSync(path.join(root, 'data'), { recursive: true }); // make data/ folder
-const db = new DatabaseSync(path.join(root, 'data', 'yourstory.db')); // open data/yourstory.db
+const db = openDatabase(path.join(root, 'data', 'yourstory.db')); // data/yourstory.db, or in-memory SQLite kept in Postgres (lib/store.js)
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id          TEXT PRIMARY KEY,
@@ -176,6 +176,8 @@ const decisionColumns = db.prepare("SELECT name FROM pragma_table_info('decision
 for (const name of ['evaluation', 'evaluation_status', 'evaluation_model']) { // feedback columns
   if (!decisionColumns.includes(name)) db.exec(`ALTER TABLE decisions ADD COLUMN ${name} TEXT`); // add if missing
 } // end loop
+db.restore(); // with Postgres: load its rows now that every table exists, then mirror writes (lib/store.js)
+
 db.exec(`UPDATE decisions SET evaluation_status = 'error' WHERE evaluation_status = 'pending'`); // restart killed pending feedback → error (retry offered)
 
 db.exec(`UPDATE generations SET status = 'error' WHERE status = 'pending'`); // restart killed pending trees → error
@@ -929,11 +931,12 @@ function serveStatic(res, reqPath) { // Serve site files (not data/, ai/, dotfil
   const filePath = path.join(root, reqPath); // absolute file path
   // Keep requests inside the site, and never serve settings, the database,
   // the AI prompts or server code (or any dotfile, such as .env)
-  const hidden = ['data', 'ai'].map((dir) => path.join(root, dir)); // blocked folders
+  const hidden = ['data', 'ai', 'lib', 'tools', 'node_modules'].map((dir) => path.join(root, dir)); // blocked folders
   const relative = path.relative(root, filePath); // path relative to root
   if ( // reject if…
     !filePath.startsWith(root + path.sep) || // …outside the site
     filePath === __filename || // …server.js
+    ['package.json', 'package-lock.json', 'render.yaml'].includes(relative) || // …project files
     hidden.some((p) => filePath === p || filePath.startsWith(p + path.sep)) || // …inside data/ or ai/
     relative.split(path.sep).some((part) => part.startsWith('.')) // …any dotfile (.env)
   ) { // then
@@ -976,3 +979,12 @@ http.createServer((req, res) => { // HTTP server
   const mode = !process.env.GEMINI_API_KEY || process.env.AI_MOCK === '1' ? 'mock AI (no API calls)' : 'Gemini API'; // mock or Gemini
   console.log(`Serving ${root} on port ${port} · decisions from ${mode}`); // startup log
 }); // end listen
+
+// On shutdown (Render sends SIGTERM before a deploy or restart), wait for
+// any writes still on their way to Postgres (lib/store.js)
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, () => {
+    const timeout = setTimeout(() => process.exit(0), 10000); // give up after 10 s
+    db.flush().then(() => { clearTimeout(timeout); process.exit(0); });
+  });
+}

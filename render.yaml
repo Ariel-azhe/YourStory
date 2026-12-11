@@ -1,0 +1,16 @@
+# Render Blueprint: one web service running server.js. The Postgres
+# database already exists on Render; set DATABASE_URL to its Internal
+# Database URL and GEMINI_API_KEY in the service's Environment settings.
+services:
+  - type: web
+    name: yourstory
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
